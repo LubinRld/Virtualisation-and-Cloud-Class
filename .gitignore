@@ -1,3 +1,4 @@
 **/.terraform*
 **/student.json
 .venv/
+__pycache__/
