@@ -1,12 +1,16 @@
 from fastapi import FastAPI
 import pymongo
+import pika
 from pydantic import BaseModel
 from typing import Literal
 
 app = FastAPI()
+
 myclient = pymongo.MongoClient("mongodb://localhost:27017/")
 mydb = myclient["mydatabase"]
 mycol = mydb["measurements"]
+
+ 
 
 SensorType = Literal["temperature", "humidity", "air_quality"]
 
@@ -23,5 +27,12 @@ def get_measurements():
 
 @app.post("/api/events", status_code=202)
 def create_events(data: Event):
+    rabbitMQConnection = pika.BlockingConnection(pika.ConnectionParameters(host="localhost", port=5672))
+    channel = rabbitMQConnection.channel()
+
+    channel.exchange_declare(exchange="iot_exchange", exchange_type="topic", durable=True)
+    channel.basic_publish(exchange="iot_exchange", routing_key="sensor.raw", body=data.model_dump_json())
+
+    rabbitMQConnection.close()
     return data
 
