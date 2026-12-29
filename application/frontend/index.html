@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT Telemetry Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>IoT Telemetry Dashboard</h1>
+      <div class="controls">
+        <select id="type-filter">
+          <option value="all">All sensors</option>
+          <option value="temperature">Temperature</option>
+          <option value="humidity">Humidity</option>
+          <option value="air_quality">Air Quality</option>
+        </select>
+        <label class="checkbox">
+          <input type="checkbox" id="anomaly-only" />
+          Anomalies only
+        </label>
+        <button id="refresh-btn">Refresh</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="card">
+        <span class="label">Total Measurements</span>
+        <strong id="total-count">0</strong>
+      </div>
+      <div class="card card-anomaly">
+        <span class="label">Anomalies Detected</span>
+        <strong id="anomaly-count">0</strong>
+      </div>
+    </section>
+
+    <p id="error-msg" class="error" hidden></p>
+
+    <main class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Sensor ID</th>
+            <th>Type</th>
+            <th>Value</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="measurements-body">
+          <tr><td colspan="5" class="empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
