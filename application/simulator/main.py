@@ -1,9 +1,10 @@
 import requests
+import os
 import random
 from datetime import datetime, timezone
 
-API_URL = "http://localhost:8000/api/events"
-ANOMALY_PROBABILITY = 0.2
+API_URL = os.getenv("API_URL", "http://localhost:8000/api/events")
+ANOMALY_PROBABILITY = float(os.getenv("ANOMALY_PROBABILITY", 0.2))
 
 SENSOR_CONFIGS = {
     "temperature":
