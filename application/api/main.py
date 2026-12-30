@@ -4,13 +4,21 @@ import pymongo
 import pika
 from pydantic import BaseModel
 from typing import Literal
+import os
+
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+MONGO_DB = os.getenv("MONGO_DB", "mydatabase")
+MONGO_COLLECTION = os.getenv("MONGO_COLLECTION", "measurements")
+
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
+RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-myclient = pymongo.MongoClient("mongodb://localhost:27017/")
-mydb = myclient["mydatabase"]
-mycol = mydb["measurements"]
+myclient = pymongo.MongoClient(MONGO_URI)
+mydb = myclient[MONGO_DB]
+mycol = mydb[MONGO_COLLECTION]
 
  
 
@@ -29,7 +37,7 @@ def get_measurements():
 
 @app.post("/api/events", status_code=202)
 def create_events(data: Event):
-    rabbitMQConnection = pika.BlockingConnection(pika.ConnectionParameters(host="localhost", port=5672))
+    rabbitMQConnection = pika.BlockingConnection(pika.ConnectionParameters(host=RABBITMQ_HOST, port=RABBITMQ_PORT))
     channel = rabbitMQConnection.channel()
 
     channel.exchange_declare(exchange="iot_exchange", exchange_type="topic", durable=True)
